@@ -1,0 +1,68 @@
+body {
+  background: radial-gradient(circle at 10% 20%, #e3dd1a, #dfdfe2 90%);
+  color: #e0f7ff;
+  font-family: 'Poppins', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.dashboard-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #ebeeef;
+  text-shadow: 0 0 10px #15d735;
+  animation: glowText 3s infinite alternate;
+}
+
+@keyframes glowText {
+  from { text-shadow: 0 0 10px #00eaff; }
+  to { text-shadow: 0 0 25px #00ffff, 0 0 50px #00eaff; }
+}
+
+.data-card {
+  border-radius: 1rem;
+  padding: 1.2rem;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(0,255,255,0.4);
+  transition: all 0.3s ease;
+  animation: floatCard 3s infinite ease-in-out;
+  background: linear-gradient(135deg, rgba(0,50,70,0.5), rgba(0,150,180,0.2));
+  backdrop-filter: blur(10px);
+}
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.data-card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px #00ffff;
+}
+
+.chart-card {
+  background: rgba(15, 40, 60, 0.8);
+  border-radius: 1rem;
+  box-shadow: 0 0 20px rgba(0,255,255,0.2);
+  transition: all 0.3s ease;
+}
+
+.chart-card:hover {
+  box-shadow: 0 0 30px rgba(0,255,255,0.5);
+}
+
+.btn-glow {
+  background: linear-gradient(90deg, #00eaff, #0088ff);
+  border: none;
+  color: #000;
+  font-weight: bold;
+  padding: 0.5rem 1.2rem;
+  border-radius: 0.5rem;
+  transition: 0.3s;
+}
+
+.btn-glow:hover {
+  background: linear-gradient(90deg, #00ffff, #00ccff);
+  box-shadow: 0 0 20px #00eaff;
+}

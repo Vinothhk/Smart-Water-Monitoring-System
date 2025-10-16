@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WaterFlow IoT Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #0f172a);
+      color: #e2e8f0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    h1 { text-align: center; padding: 20px; color: #38bdf8; text-shadow: 0 0 10px #06b6d4; }
+    .container { max-width: 1200px; margin: auto; padding: 20px; display: grid; gap: 20px; grid-template-columns: 2fr 1fr; }
+    .card { background: rgba(30,41,59,0.7); border-radius: 20px; padding: 20px; box-shadow: 0 0 15px rgba(56,189,248,0.2); backdrop-filter: blur(10px); transition: all 0.3s; }
+    .card:hover { box-shadow: 0 0 30px rgba(56,189,248,0.5); transform: scale(1.02); }
+    button { width: 100%; padding: 15px; font-size: 1.2em; border: none; border-radius: 10px; cursor: pointer; color: white; font-weight: bold; transition: all 0.3s; }
+    .open { background: linear-gradient(90deg,#22c55e,#16a34a); }
+    .close { background: linear-gradient(90deg,#ef4444,#b91c1c); }
+    button:hover { transform: scale(1.05); }
+    .stats { display: flex; justify-content: space-around; margin-bottom: 15px; }
+    .stat { text-align: center; }
+    .stat h2 { font-size: 2.5em; margin: 5px 0; color: #38bdf8; }
+    canvas { width: 100% !important; height: 300px !important; }
+  </style>
+</head>
+<body>
+  <h1>💧 ESP32 Water Flow Dashboard</h1>
+  <div class="container">
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><p>Flow Rate</p><h2 id="flow">0.0</h2><p>L/min</p></div>
+        <div class="stat"><p>Total Volume</p><h2 id="volume">0.0</h2><p>Litres</p></div>
+      </div>
+      <canvas id="flowChart"></canvas>
+    </div>
+    <div class="card">
+      <h2 style="text-align:center;">Valve Control</h2>
+      <button id="toggleBtn" class="close" onclick="toggleValve()">Open Valve</button>
+    </div>
+    <div class="card" style="grid-column: span 2;">
+      <h2 style="text-align:center;">Weekly Usage</h2>
+      <canvas id="usageChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    let flowData = [];
+    const flowChart = new Chart(document.getElementById('flowChart').getContext('2d'), {
+      type: 'line',
+      data: { labels: [], datasets: [{ label: 'Flow Rate (L/min)', data: [], borderColor: '#22d3ee', borderWidth: 3, tension: 0.4 }] },
+      options: { scales: { x: { ticks: { color: '#cbd5e1' } }, y: { ticks: { color: '#cbd5e1' } } } }
+    });
+
+    const usageChart = new Chart(document.getElementById('usageChart').getContext('2d'), {
+      type: 'bar',
+      data: { labels: [], datasets: [{ label: 'Daily Usage (L)', data: [], backgroundColor: '#8b5cf6' }] },
+      options: { scales: { x: { ticks: { color: '#cbd5e1' } }, y: { ticks: { color: '#cbd5e1' } } } }
+    });
+
+    async function fetchData() {
+      const res = await fetch('/api/data');
+      const data = await res.json();
+
+      document.getElementById('flow').textContent = data.flowRate.toFixed(2);
+      document.getElementById('volume').textContent = data.totalLitres.toFixed(2);
+
+      const time = new Date().toLocaleTimeString();
+      flowChart.data.labels.push(time);
+      flowChart.data.datasets[0].data.push(data.flowRate);
+      if (flowChart.data.labels.length > 20) { flowChart.data.labels.shift(); flowChart.data.datasets[0].data.shift(); }
+      flowChart.update();
+
+      usageChart.data.labels = data.dailyUsage.map(d => d.day);
+      usageChart.data.datasets[0].data = data.dailyUsage.map(d => d.usage);
+      usageChart.update();
+
+      const btn = document.getElementById('toggleBtn');
+      if (data.valveStatus) {
+        btn.textContent = "Close Valve";
+        btn.className = "open";
+      } else {
+        btn.textContent = "Open Valve";
+        btn.className = "close";
+      }
+    }
+
+    async function toggleValve() {
+      const btn = document.getElementById('toggleBtn');
+      const command = btn.textContent.includes("Open") ? "OPEN" : "CLOSE";
+      await fetch('/toggle_valve', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({command})
+      });
+      fetchData();
+    }
+
+    setInterval(fetchData, 2000);
+    fetchData();
+  </script>
+</body>
+</html>
